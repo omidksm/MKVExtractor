@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Film strip / MKV box shape -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M30,34 L78,34 A4,4 0 0 1 82,38 L82,70 A4,4 0 0 1 78,74 L30,74 A4,4 0 0 1 26,70 L26,38 A4,4 0 0 1 30,34 Z" />
+
+    <!-- Perforations (film holes) -->
+    <path
+        android:fillColor="#1E3A5F"
+        android:pathData="M32,40 h6 v5 h-6 Z M42,40 h6 v5 h-6 Z M52,40 h6 v5 h-6 Z M62,40 h6 v5 h-6 Z M72,40 h6 v5 h-6 Z" />
+
+    <!-- Extract arrow -->
+    <path
+        android:fillColor="#0F9D58"
+        android:pathData="M54,50 L54,62 M54,62 L47,55 M54,62 L61,55"
+        android:strokeWidth="4"
+        android:strokeColor="#0F9D58"
+        android:strokeLineCap="round" />
+
+    <!-- Subtitle bar -->
+    <path
+        android:fillColor="#1E3A5F"
+        android:pathData="M36,66 h36 v5 h-36 Z" />
+</vector>

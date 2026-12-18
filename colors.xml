@@ -1,0 +1,7 @@
+<resources>
+    <color name="primary">#1E3A5F</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="secondary">#0F9D58</color>
+    <color name="surface">#F7F9FC</color>
+    <color name="text_main">#1B1B1B</color>
+</resources>
