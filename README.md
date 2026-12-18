@@ -1,5 +1,7 @@
 # MKV Extractor (Android)
 
+[⬇️ Download latest APK](https://github.com/omidksm/MKVExtractor/releases/latest/download/app-debug.apk)
+
 A free, open-source Android app that extracts audio, subtitle and video streams from MKV files — the mobile equivalent of MKVToolNix.
 
 ## Features
@@ -60,7 +62,7 @@ If this app helped you, donations are appreciated:
 
 - **Gram (TON):** `UQDhL4CpJILbzD3_3IA9Ssvohqr2sR-GHcSJNV8VfE_Q9moX`
 
-⚠️ Send only TON / Gram to this address.
+⚠️ Send only TON / Gram network tokens to this address (TON, Gram, USDT-TON, ...).
 
 ## License
 
