@@ -38,4 +38,7 @@ dependencies {
 
     // FFmpegKit (maintained fork - drop-in replacement, same API/package as com.arthenica)
     implementation 'dev.ffmpegkit-maintained:ffmpeg-kit-full:8.1.7'
+    // required transitive dependency of ffmpeg-kit (fixes NoClassDefFoundError: smartexception)
+    implementation 'com.arthenica:smart-exception-java:0.2.1'
+    implementation 'com.arthenica:smart-exception-common:0.2.1'
 }
