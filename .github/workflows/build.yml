@@ -36,7 +36,7 @@ jobs:
           mv ic_launcher.xml app/src/main/res/mipmap-anydpi-v26/
           mv ic_launcher_foreground.xml app/src/main/res/drawable/
           mv colors.xml themes.xml strings.xml app/src/main/res/values/
-          mv strings-fa.xml app/src/main/res/values-fa/strings.xml
+          mv strings-fa.xml app/src/main/res/values-fa/strings.xml 2>/dev/null || true
 
           cat > gradle/wrapper/gradle-wrapper.properties <<'EOF'
           distributionBase=GRADLE_USER_HOME
