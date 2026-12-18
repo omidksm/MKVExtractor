@@ -5,6 +5,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+env:
+  ANDROID_HOME: /usr/local/lib/android/sdk
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -22,23 +25,19 @@ jobs:
           mkdir -p app/src/main/res/mipmap-anydpi-v26
           mkdir -p gradle/wrapper
 
-          # Gradle files
           cp settings.gradle settings.gradle.keep
           mv app-build.gradle app/build.gradle
           mv proguard-rules.pro app/proguard-rules.pro
 
-          # Android sources
           mv AndroidManifest.xml app/src/main/
           mv MainActivity.kt MkvParser.kt Track.kt TrackAdapter.kt app/src/main/java/com/mkvextractor/app/
 
-          # Resources
           mv activity_main.xml item_track.xml app/src/main/res/layout/
           mv ic_launcher.xml app/src/main/res/mipmap-anydpi-v26/
           mv ic_launcher_foreground.xml app/src/main/res/drawable/
           mv colors.xml themes.xml strings.xml app/src/main/res/values/
           mv strings-fa.xml app/src/main/res/values-fa/strings.xml
 
-          # Gradle wrapper properties
           cat > gradle/wrapper/gradle-wrapper.properties <<'EOF'
           distributionBase=GRADLE_USER_HOME
           distributionPath=wrapper/dists
@@ -47,8 +46,10 @@ jobs:
           zipStorePath=wrapper/dists
           EOF
 
-          # .gitignore
           printf '*.iml\n.gradle/\nlocal.properties\n.idea/\nbuild/\napp/build/\n' > .gitignore
+
+          # point AGP at the preinstalled Android SDK
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
 
           echo "=== structure rebuilt ==="
           find . -type f -not -path './.git/*' | sort
@@ -59,13 +60,30 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Install Android SDK components if missing
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-35" "build-tools;35.0.0" > /dev/null 2>&1 || true
+          ls "$ANDROID_HOME/platforms" 2>/dev/null || true
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
       - name: Build debug APK
-        run: gradle assembleDebug --no-daemon --stacktrace
+        id: build
+        run: |
+          set -o pipefail
+          gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee build_output.log
+
+      - name: Show failure reason
+        if: failure() && steps.build.outcome == 'failure'
+        run: |
+          echo "===== WHAT WENT WRONG ====="
+          grep -B2 -A20 "What went wrong" build_output.log || true
+          echo "===== LAST 80 LINES ====="
+          tail -80 build_output.log || true
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
