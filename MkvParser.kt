@@ -1,54 +1,59 @@
 package com.mkvextractor.app
 
 import com.arthenica.ffmpegkit.FFprobeKit
-import com.arthenica.ffmpegkit.MediaInformation
-import org.json.JSONArray
 import org.json.JSONObject
 
 object MkvParser {
 
     /**
-     * Runs ffprobe on the given MKV and parses its streams.
+     * Runs ffprobe directly with JSON output and parses the streams.
      * Returns only audio / subtitle / video tracks that can be extracted.
      */
-    fun probe(uri: String): List<Track> {
-        val session = FFprobeKit.getMediaInformation(uri)
-        val info: MediaInformation = session.mediaInformation ?: return emptyList()
+    fun probe(path: String): List<Track> {
+        val session = FFprobeKit.executeWithArguments(
+            arrayOf("-v", "quiet", "-print_format", "json", "-show_streams", path)
+        )
+        val out: String = session.output ?: return emptyList()
 
-        val streams: JSONArray = info.streams ?: return emptyList()
-        val result = mutableListOf<Track>()
+        return try {
+            val json = JSONObject(out)
+            val streams = json.optJSONArray("streams") ?: return emptyList()
+            val result = mutableListOf<Track>()
 
-        for (i in 0 until streams.length()) {
-            val s: JSONObject = streams.getJSONObject(i)
-            val index = s.optInt("index", i)
-            val codec = s.optString("codec_name", "unknown")
-            val type = s.optString("codec_type", "")
-            if (type !in listOf("video", "audio", "subtitle")) continue
+            for (i in 0 until streams.length()) {
+                val s = streams.optJSONObject(i) ?: continue
+                val index = s.optInt("index", i)
+                val codec = s.optString("codec_name", "unknown")
+                val type = s.optString("codec_type", "")
+                if (type != "video" && type != "audio" && type != "subtitle") continue
 
-            // Tags may live at stream level or inside disposition
-            var lang = ""
-            var title = ""
-            val tags = s.optJSONObject("tags")
-            if (tags != null) {
-                lang = tags.optString("language", "")
-                title = tags.optString("title", "")
-            }
-            if (lang.isBlank()) {
-                val disp = s.optJSONObject("disposition")
-                if (disp != null) lang = disp.optString("language", "")
-            }
+                // Tags may live at stream level or inside disposition
+                var lang = ""
+                var title = ""
+                val tags = s.optJSONObject("tags")
+                if (tags != null) {
+                    lang = tags.optString("language", "")
+                    title = tags.optString("title", "")
+                }
+                if (lang.isBlank()) {
+                    val disp = s.optJSONObject("disposition")
+                    if (disp != null) lang = disp.optString("language", "")
+                }
 
-            result.add(
-                Track(
-                    index = index,
-                    type = type,
-                    codec = codec,
-                    language = lang,
-                    title = title
+                result.add(
+                    Track(
+                        index = index,
+                        type = type,
+                        codec = codec,
+                        language = lang,
+                        title = title
+                    )
                 )
-            )
+            }
+            result
+        } catch (e: Exception) {
+            emptyList()
         }
-        return result
     }
 
     /** Returns the output file extension for a given track. */
@@ -70,8 +75,8 @@ object MkvParser {
      *  - video    : stream copy into a video-only mkv
      *  - subtitle : stream copy when possible (srt/ass/sup), otherwise re-encode to srt
      */
-    fun buildExtractArgs(uri: String, track: Track, outputPath: String): Array<String> {
-        val args = mutableListOf("-y", "-i", uri, "-map", "0:${track.index}")
+    fun buildExtractArgs(path: String, track: Track, outputPath: String): Array<String> {
+        val args = mutableListOf("-y", "-i", path, "-map", "0:${track.index}")
 
         when (track.type) {
             "audio", "video" -> {
