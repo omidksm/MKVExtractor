@@ -81,9 +81,20 @@ jobs:
         if: failure() && steps.build.outcome == 'failure'
         run: |
           echo "===== WHAT WENT WRONG ====="
-          grep -B2 -A20 "What went wrong" build_output.log || true
-          echo "===== LAST 80 LINES ====="
-          tail -80 build_output.log || true
+          grep -A30 "What went wrong" build_output.log || true
+          # emit each error line as a GitHub annotation so it is visible publicly
+          grep -iE "(error:|FAILURE:|What went wrong|Caused by|Execution failed|> Task .* FAILED)" build_output.log | tail -15 | cut -c1-300 | while IFS= read -r l; do
+            echo "::error::$l"
+          done
+
+      - name: Upload full build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build_output.log
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
