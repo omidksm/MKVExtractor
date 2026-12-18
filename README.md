@@ -1,55 +1,67 @@
-# MKV Extractor (اندروید)
+# MKV Extractor (Android)
 
-اپلیکیشن اندروید برای جدا کردن صدا و زیرنویس از فایل‌های MKV — مشابه کاری که MKVToolNix انجام می‌دهد.
+A free, open-source Android app that extracts audio, subtitle and video streams from MKV files — the mobile equivalent of MKVToolNix.
 
-## قابلیت‌ها
-- انتخاب فایل MKV از حافظه‌ی دستگاه
-- شناسایی خودکار همه‌ی استریم‌ها (ویدیو / صدا / زیرنویس) با کدک، زبان و عنوان هر کدام
-- تیک زدن هر استریم که می‌خواهید و استخراج جداگانه‌ی هر کدام
-- خروجی‌ها در پوشه‌ی `Downloads/MKVExtractor` ذخیره می‌شوند:
-  - صدا → `.mka`
-  - زیرنویس متن → `.srt` / `.ass`
-  - زیرنویس تصویری (PGS/DVB) → `.sup`
-  - ویدیو → `.mkv`
-- دکمه‌ی لغو در میانه‌ی کار
-- بدون تغییر کیفیت (stream copy، بدون re-encode)
+## Features
 
-## پیش‌نیازهای ساخت
-- Android Studio (Latest Koala یا جدیدتر)
-- JDK 17 (Android Studio همراه خودش دارد)
-- Android SDK 35
+- 📂 Pick any MKV file from device storage
+- 🔍 Automatically scans and lists all streams (video / audio / subtitle) with codec, language and title
+- 📊 Shows a summary line: *N audio · N subtitle · N video streams*
+- ✅ Tick any combination of streams and extract exactly what you need:
+  - **Audio only** (one or more) → each saved as a separate `.mka` file
+  - **Subtitle only** → `.srt` / `.ass` / `.sup` depending on the codec
+  - **Video ticked** (with optional audio/subtitles) → one combined `.mkv` containing only the ticked streams
+- 💾 Output saved to `Downloads/MKVExtractor`
+- ⚡ Zero quality loss — everything is stream-copied, never re-encoded
+- 🛑 Cancel button that stops the job mid-way
+- 🧯 Built-in crash logger: if anything goes wrong, the exact error is shown at the top of the screen on the next launch
+- 🌙 Dark-mode friendly UI (theme-aware colors)
 
-## مراحل ساخت
-1. پوشه‌ی `MKVExtractor` را در Android Studio باز کنید (`File > Open`).
-2. صبر کنید Gradle sync تمام شود (اولین بار کتابخانه‌ی ffmpeg-kit را دانلود می‌کند، حجم حدود 200MB).
-3. از منو: `Build > Build Bundle(s)/APK(s) > Build APK(s)`.
-4. APK آماده در `app/build/outputs/apk/debug/app-debug.apk` قرار می‌گیرد.
-5. برای نسخه‌ی امضاشده (release): `Build > Generate Signed Bundle / APK`.
+## Supported codecs
 
-## اجرای مستقیم روی گوشی
-1. در گوشی: `Settings > About Phone` → روی `Build Number` هفت بار بزنید تا Developer Options فعال شود.
-2. `Developer Options > USB Debugging` را روشن کنید.
-3. گوشی را با USB وصل کنید و در Android Studio دکمه‌ی `Run ▶` را بزنید.
+Works with virtually every codec inside an MKV container:
 
-## معماری کد
+| Category | Codecs |
+|---|---|
+| Video | H.264/AVC, **H.265/HEVC (x265)**, VP9, AV1, MPEG-2/4, VP8 — **including 10-bit (Hi10P) profiles** |
+| Audio | AAC, MP3, AC3/E-AC3, DTS, FLAC, Opus, Vorbis, TrueHD |
+| Subtitles | SRT (SubRip), ASS/SSA, PGS (sup), VobSub |
+
+> 10-bit HEVC/H.264 and all audio codecs are handled by **stream copy** — the bitstream is never touched, so 10-bit depth is preserved exactly.
+
+## Tech notes
+
+- Built with **FFmpegKit** (maintained fork `dev.ffmpegkit-maintained:ffmpeg-kit-full:8.1.7`) + `smart-exception-java` / `smart-exception-common`
+- Files are copied to app storage first (ffmpeg needs a real path), then extracted, then saved to public Downloads via MediaStore
+- Minimum Android 8.0 (API 26); targets Android 15 (API 35)
+
+## Build it yourself
+
+This repo contains a GitHub Actions workflow (`.github/workflows/build.yml`) that builds a debug APK automatically on every push.
+
+1. Push / upload the files
+2. Open the **Actions** tab → wait for **Build APK** to finish
+3. Download `MKVExtractor-APK` from **Artifacts**
+4. Install `app-debug.apk` on your phone (allow "install unknown apps")
+
+## Project structure
+
 ```
 app/src/main/java/com/mkvextractor/app/
-├── MainActivity.kt   → UI، انتخاب فایل، کپی به کش، اجرای استخراج
-├── MkvParser.kt      → ffprobe (خواندن استریم‌ها) + ساخت دستور ffmpeg
-├── Track.kt          → مدل داده‌ی هر استریم
-└── TrackAdapter.kt   → آداپتور لیست استریم‌ها
+├── MainActivity.kt   → UI, file picking, extraction logic
+├── MkvParser.kt      → ffprobe stream scanning + ffmpeg command builder
+├── Track.kt          → data model for one stream
+└── TrackAdapter.kt   → RecyclerView adapter for the stream list
 ```
 
-## کتابخانه‌ی استفاده‌شده
-- **FFmpegKit** (فورک نگهداری‌شده `dev.ffmpegkit-maintained:ffmpeg-kit-full:8.1.7`)
-  API یکسان با `com.arthenica:ffmpeg-kit-full` قبلی دارد و روی Maven Central منتشر شده است.
-  https://github.com/ffmpegkit-maintained/ffmpeg
+## 💖 Donate
 
-## مجوزهای اندروید
-- `READ_MEDIA_VIDEO` / `READ_MEDIA_AUDIO` (اندروید ۱۳+)
-- `READ_EXTERNAL_STORAGE` (اندروید ≤ ۱۲)
-- نوشتن خروجی در Downloads از طریق `MediaStore` یا دسترسی مستقیم (بسته به نسخه‌ی اندروید)
+If this app helped you, donations are appreciated:
 
-## نکته‌ها
-- فایل ورودی برای اینکه ffmpeg بتواند بخواندش ابتدا در cache داخلی برنامه کپی می‌شود؛ پس برای فایل‌های خیلی بزرگ کمی حافظه‌ی خالی لازم است.
-- زیرنویس‌های تصویری (مثل PGS) قابل تبدیل به srt نیستند؛ به همان فرمت `.sup` ذخیره می‌شوند.
+- **Gram (TON):** `UQDhL4CpJILbzD3_3IA9Ssvohqr2sR-GHcSJNV8VfE_Q9moX`
+
+⚠️ Send only TON / Gram to this address.
+
+## License
+
+Free to use and modify for any purpose (LGPL — see ffmpeg-kit license).
