@@ -1,18 +1,19 @@
 <resources>
     <string name="app_name">MKV Extractor</string>
-    <string name="pick_file">انتخاب فایل MKV</string>
-    <string name="tracks_title">استریم‌های موجود</string>
-    <string name="no_file">هیچ فایلی انتخاب نشده است</string>
-    <string name="extract">استخراج</string>
-    <string name="cancel">لغو</string>
-    <string name="video">ویدیو</string>
-    <string name="audio">صدا</string>
-    <string name="subtitle">زیرنویس</string>
-    <string name="extracting">در حال استخراج…</string>
-    <string name="copying">در حال آماده‌سازی فایل…</string>
-    <string name="done">استخراج با موفقیت انجام شد</string>
-    <string name="error">خطا در استخراج</string>
-    <string name="select_at_least_one">حداقل یک استریم را انتخاب کنید</string>
-    <string name="cancelled_partial">لغو شد — تعدادی فایل ذخیره شد</string>
-    <string name="partial_done">بخشی انجام شد — بقیه ناموفق</string>
+    <string name="pick_file">Pick MKV file</string>
+    <string name="tracks_title">Streams found</string>
+    <string name="no_file">No file selected yet</string>
+    <string name="extract">Extract</string>
+    <string name="cancel">Cancel</string>
+    <string name="video">Video</string>
+    <string name="audio">Audio</string>
+    <string name="subtitle">Subtitle</string>
+    <string name="extracting">Extracting…</string>
+    <string name="copying">Preparing file…</string>
+    <string name="done">Done! Files saved to Downloads/MKVExtractor</string>
+    <string name="error">Extraction failed</string>
+    <string name="select_at_least_one">Tick at least one stream first</string>
+    <string name="cancelled_partial">Cancelled — some files were saved</string>
+    <string name="partial_done">Partially done — some streams failed</string>
+    <string name="summary_format">%1$d audio · %2$d subtitle · %3$d video streams. Tick what you want to extract.</string>
 </resources>
