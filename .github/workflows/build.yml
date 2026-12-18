@@ -80,12 +80,13 @@ jobs:
       - name: Show failure reason
         if: failure() && steps.build.outcome == 'failure'
         run: |
-          echo "===== WHAT WENT WRONG ====="
-          grep -A30 "What went wrong" build_output.log || true
-          # emit each error line as a GitHub annotation so it is visible publicly
-          grep -iE "(error:|FAILURE:|What went wrong|Caused by|Execution failed|> Task .* FAILED)" build_output.log | tail -15 | cut -c1-300 | while IFS= read -r l; do
+          echo "===== KOTLIN COMPILE ERRORS ====="
+          # Kotlin compiler errors start with "e: file:..."
+          grep -E "^e: " build_output.log | cut -c1-300 | head -8 | while IFS= read -r l; do
             echo "::error::$l"
           done
+          echo "===== WHAT WENT WRONG ====="
+          grep -A40 "What went wrong" build_output.log | grep -vE "^e: " | head -30 || true
 
       - name: Upload full build log
         if: always()
